@@ -215,7 +215,7 @@ def main():
     folder.mkdir(parents=True)
     pdf = folder / f'kutchhnusuraj-{ds}.pdf'
     HTML(string=build_html(posts, cats, d, issue), base_url=str(ROOT) + '/').write_pdf(str(pdf))
-    subprocess.run(['pdftoppm', '-r', '85', '-jpeg', '-jpegopt', 'quality=82', str(pdf), str(folder / 'page')], check=True)
+    subprocess.run(['pdftoppm', '-r', '110', '-jpeg', '-jpegopt', 'quality=82', str(pdf), str(folder / 'page')], check=True)
     pages = sorted(p.name for p in folder.glob('page-*.jpg'))
     pages = sorted(pages, key=lambda n: int(re.search(r'(\d+)', n).group(1)))
     # pdftoppm pads numbers (page-01.jpg) for 10+ pages; normalise to page-N.jpg
