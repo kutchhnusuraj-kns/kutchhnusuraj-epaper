@@ -1,0 +1,37 @@
+name: E-paper
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Navi edition jaboro banavo (navi news na hoy to pan)"
+        type: boolean
+        default: true
+  schedule:
+    - cron: '30 0 * * *'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils libpango-1.0-0 libpangoft2-1.0-0
+          pip install weasyprint requests
+      - name: Download Gujarati font
+        run: |
+          mkdir -p fonts
+          for w in Regular SemiBold Bold; do curl -sSL --fail -o fonts/HindVadodara-$w.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/hindvadodara/HindVadodara-$w.ttf; done
+      - name: Generate e-paper
+        run: python generate.py ${{ inputs.force && '--force' || '' }}
+      - name: Save
+        run: |
+          git config user.name "kns-epaper"
+          git config user.email "epaper@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || (git commit -m "e-paper edition" && git push)
