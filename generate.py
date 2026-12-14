@@ -23,14 +23,14 @@ FIRST_ISSUE = 16      # first auto edition number (last printed issue was 15)
 KEEP_EDITIONS = 30
 FONT_DIR = pathlib.Path(__import__('os').environ.get('FONT_DIR', ROOT / 'fonts'))
 
-GUJ_DIGITS = str.maketrans('0123456789', '\u0ae6\u0ae7\u0ae8\u0ae9\u0aea\u0aeb\u0aec\u0aed\u0aee\u0aef')
-WEEKDAYS = ['\u0ab8\u0acb\u0aae\u0ab5\u0abe\u0ab0', '\u0aae\u0a82\u0a97\u0ab3\u0ab5\u0abe\u0ab0',
-            '\u0aac\u0ac1\u0aa7\u0ab5\u0abe\u0ab0', '\u0a97\u0ac1\u0ab0\u0ac1\u0ab5\u0abe\u0ab0',
-            '\u0ab6\u0ac1\u0a95\u0acd\u0ab0\u0ab5\u0abe\u0ab0', '\u0ab6\u0aa8\u0abf\u0ab5\u0abe\u0ab0',
-            '\u0ab0\u0ab5\u0abf\u0ab5\u0abe\u0ab0']
-CAT_GUJ = {'INDIA': '\u0a87\u0aa8\u0acd\u0aa1\u0abf\u0aaf\u0abe', 'GUJARAT': '\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4',
-           'KUTCH': '\u0a95\u0a9a\u0acd\u0a9b', 'CRIME': '\u0a95\u0acd\u0ab0\u0abe\u0a87\u0aae',
-           'POLITICS': '\u0aaa\u0acb\u0ab2\u0abf\u0a9f\u0abf\u0a95\u0acd\u0ab8'}
+GUJ_DIGITS = str.maketrans('0123456789', '\u0AE6\u0AE7\u0AE8\u0AE9\u0AEA\u0AEB\u0AEC\u0AED\u0AEE\u0AEF')
+WEEKDAYS = ['\u0AB8\u0ACB\u0AAE\u0AB5\u0ABE\u0AB0', '\u0AAE\u0A82\u0A97\u0AB3\u0AB5\u0ABE\u0AB0',
+            '\u0AAC\u0AC1\u0AA7\u0AB5\u0ABE\u0AB0', '\u0A97\u0AC1\u0AB0\u0AC1\u0AB5\u0ABE\u0AB0',
+            '\u0AB6\u0AC1\u0A95\u0ACD\u0AB0\u0AB5\u0ABE\u0AB0', '\u0AB6\u0AA8\u0ABF\u0AB5\u0ABE\u0AB0',
+            '\u0AB0\u0AB5\u0ABF\u0AB5\u0ABE\u0AB0']
+CAT_GUJ = {'INDIA': '\u0A87\u0AA8\u0ACD\u0AA1\u0ABF\u0AAF\u0ABE', 'GUJARAT': '\u0A97\u0AC1\u0A9C\u0AB0\u0ABE\u0AA4',
+           'KUTCH': '\u0A95\u0A9A\u0ACD\u0A9B', 'CRIME': '\u0A95\u0ACD\u0AB0\u0ABE\u0A87\u0AAE',
+           'POLITICS': '\u0AAA\u0ACB\u0AB2\u0ABF\u0A9F\u0ABF\u0A95\u0ACD\u0AB8'}
 BANNERS = ['#c8102e', '#0b3d91', '#14110f', '#7a1f1f', '#0f5132']
 
 
@@ -98,12 +98,34 @@ def story_html(p, idx, cats, lead=False):
         if i == 0 and len(imgs) > 1 and not lead:
             parts.append(f'<img class="photo small" src="{esc(imgs[1])}">')
     if p.get('byName'):
-        parts.append(f'<div class="by">\u0aa8\u0abe\u0a97\u0ab0\u0abf\u0a95 \u0ab0\u0abf\u0aaa\u0acb\u0ab0\u0acd\u0a9f\u0ab0: {esc(p["byName"])}</div>')
+        parts.append(f'<div class="by">\u0AA8\u0ABE\u0A97\u0AB0\u0ABF\u0A95 \u0AB0\u0ABF\u0AAA\u0ACB\u0AB0\u0ACD\u0A9F\u0AB0: {esc(p["byName"])}</div>')
     parts.append('</article>')
     return ''.join(parts)
 
 
-def build_html(posts, cats, d, issue):
+def mast_svg():
+    import math
+    cx, cy, R = 700, 132, 420
+    rays = []
+    for a in range(-84, 85, 7):
+        a1, a2 = math.radians(a - 1.7), math.radians(a + 1.7)
+        pts = f'{cx},{cy} {cx + R*math.sin(a1):.1f},{cy - R*math.cos(a1):.1f} {cx + R*math.sin(a2):.1f},{cy - R*math.cos(a2):.1f}'
+        rays.append(f'<polygon points="{pts}" fill="#e8421a" fill-opacity="0.42"/>')
+    return (
+        '<svg class="sky" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 184" preserveAspectRatio="none">'
+        '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a6e6"/>'
+        '<stop offset="0.6" stop-color="#f6c8a6"/><stop offset="1" stop-color="#f3a25c"/></linearGradient>'
+        '<linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebb9a8"/>'
+        '<stop offset="1" stop-color="#a99bd9"/></linearGradient></defs>'
+        '<rect width="1000" height="184" fill="url(#sk)"/>' + ''.join(rays) +
+        f'<circle cx="{cx}" cy="{cy}" r="50" fill="#e23a16"/>'
+        f'<rect x="0" y="{cy}" width="1000" height="{184 - cy}" fill="#c6b6ea"/>'
+        f'<rect x="0" y="{cy + 14}" width="1000" height="{184 - cy - 14}" fill="#b2a2dd"/>'
+        '</svg>'
+    )
+
+
+def build_html(posts, cats, d, issue, npages=3):
     date_s = gnum(d.strftime('%d-%m-%Y'))
     wd = WEEKDAYS[d.weekday()]
     lead_i = next((i for i, p in enumerate(posts) if (p.get('images') or p.get('imageUrl'))), 0)
@@ -122,26 +144,35 @@ def build_html(posts, cats, d, issue):
 @font-face {{ font-family: Hind; src: url({font}/HindVadodara-Regular.ttf); font-weight: 400; }}
 @font-face {{ font-family: Hind; src: url({font}/HindVadodara-SemiBold.ttf); font-weight: 600; }}
 @font-face {{ font-family: Hind; src: url({font}/HindVadodara-Bold.ttf); font-weight: 700; }}
+@font-face {{ font-family: NotoGu; src: url({font}/NotoSansGujarati.ttf); font-weight: 100 900; }}
 @page {{ size: 350mm 550mm; margin: 40mm 12mm 16mm 12mm;
   background: linear-gradient(#fff 0, #fff 7mm, #efdfc6 7mm, #efdfc6 33mm, #fff 33mm);
   background-size: 350mm 550mm; background-position: -12mm -40mm; background-repeat: no-repeat;
-  @top-left {{ content: counter(page, gujarati); font: 700 26pt Hind; color: #fff; background: #14110f;
+  @top-left {{ content: counter(page, gujarati); font: 700 26pt Hind, NotoGu, sans-serif; color: #fff; background: #14110f;
       width: 18mm; text-align: center; vertical-align: middle; margin: 11mm 0 11mm 0; padding: 0; }}
   @top-center {{ content: url(logo_small.jpg); vertical-align: middle; }}
-  @top-right {{ content: "\u0aa4\u0abe. {date_s}, {wd}"; font: 700 15pt Hind; color: #14110f;
+  @top-right {{ content: "\u0AA4\u0ABE. {date_s}, {wd}"; font: 700 15pt Hind, NotoGu, sans-serif; color: #14110f;
       background: #fff; padding: 2mm 5mm; margin: 11mm 0 11mm 0; vertical-align: middle; }}
   @bottom-center {{ content: "Editor, Printer, Publisher & Owned By Haresh Dhaiyda, Published at BHATTPALIYA VISTAR, BHACHAU-KUTCH, GUJARAT 370140 DIST - KUTCH, GUJARAT";
-      font: 600 7.5pt Hind; color: #222; }}
+      font: 600 7.5pt Hind, NotoGu, sans-serif; color: #222; }}
 }}
 @page :first {{ margin-top: 8mm; background: #fff;
   @top-left {{ content: none; background: none; }} @top-center {{ content: none; }} @top-right {{ content: none; background: none; }} }}
-body {{ font-family: Hind, sans-serif; color: #111; font-size: 11pt; line-height: 1.38; margin: 0; }}
-.mast {{ position: relative; }}
-.mast img {{ width: 100%; display: block; }}
-.mbox {{ position: absolute; left: 2%; top: 7%; width: 21.5%; height: 88%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }}
-.mbox .e {{ font-size: 30pt; font-weight: 700; color: #c8102e; line-height: 1.1; }}
-.mbox .n {{ font-size: 24pt; font-weight: 700; color: #14110f; }}
-.mbox .d {{ font-size: 15pt; font-weight: 600; color: #333; }}
+body {{ font-family: Hind, NotoGu, sans-serif; color: #111; font-size: 11pt; line-height: 1.38; margin: 0; }}
+.mast {{ position: relative; height: 60mm; overflow: hidden; border: 0.6pt solid #b9a7d9; }}
+.sky {{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; }}
+.lg {{ position: absolute; left: 5mm; top: 7mm; width: 46mm; height: 46mm; border-radius: 50%; background: #fff; border: 1.4mm solid #c8941a; overflow: hidden; }}
+.lg img {{ width: 31mm; height: 31mm; margin: 6.2mm; }}
+.rni {{ position: absolute; left: 62mm; top: 3.5mm; background: #fff; padding: 0.6mm 3mm; font-size: 10pt; font-weight: 600; font-family: Arial, Helvetica, sans-serif; }}
+.tg {{ position: absolute; left: 62mm; top: 12mm; font-size: 17pt; font-weight: 700; color: #14110f; }}
+.tt {{ position: absolute; left: 62mm; top: 17mm; font-size: 78pt; line-height: 1.15; font-weight: 700; color: #14110f; white-space: nowrap; }}
+.tt .s {{ color: #d4141f; }}
+.sub {{ position: absolute; left: 63mm; top: 48mm; font-size: 15pt; font-weight: 700; letter-spacing: 1.6pt; color: #14110f; font-family: Arial, Helvetica, sans-serif; }}
+.ed {{ position: absolute; right: 5mm; top: 6mm; width: 52mm; height: 48mm; background: #fff; border-radius: 4mm; border: 0.8mm solid #14110f; text-align: center; }}
+.ed .e {{ margin-top: 3mm; font-size: 26pt; font-weight: 700; color: #d4141f; line-height: 1.2; }}
+.ed .n {{ font-size: 22pt; font-weight: 700; color: #14110f; line-height: 1.3; }}
+.ed .d {{ font-size: 15pt; font-weight: 700; color: #333; line-height: 1.3; }}
+.ed .w {{ font-size: 13pt; font-weight: 600; color: #555; }}
 .bar1, .bar2 {{ background: #d6f0fa; font-weight: 700; padding: 1.6mm 3mm; font-size: 12.5pt; }}
 .bar2 {{ background: #e6f6fc; font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 11pt; margin-bottom: 4mm;
   display: flex; justify-content: space-between; }}
@@ -159,9 +190,16 @@ p {{ margin: 0 0 1.6mm; text-align: justify; orphans: 3; widows: 3; font-size: 1
 .by {{ font-size: 8.5pt; color: #444; margin-top: 1mm; font-style: italic; }}
 '''
     body = f'''
-<div class="mast"><img src="masthead.jpg"><div class="mbox"><div class="e">\u0a88-\u0aaa\u0ac7\u0aaa\u0ab0</div><div class="n">\u0a85\u0a82\u0a95 {gnum(issue)}</div><div class="d">{date_s}</div></div></div>
-<div class="bar1">\u0aa4\u0a82\u0aa4\u0acd\u0ab0\u0ac0 : \u0ab9\u0ab0\u0ac7\u0ab6 \u0a98\u0ac7\u0aa2\u0abe\u0aaf\u0abe : \u0ab8\u0ab9\u0aa4\u0a82\u0aa4\u0acd\u0ab0\u0ac0 \u0a9c\u0aaf\u0ac7\u0ab6 \u0a98\u0ac7\u0aa2\u0abe\u0aaf\u0abe &nbsp; \u0ab5\u0ab0\u0acd\u0ab7 {gnum(f"{VOLUME:02d}")} \u0a85\u0a82\u0a95 {gnum(issue)} \u0a95\u0a9a\u0acd\u0a9b \u0aa4\u0abe. {date_s}, {wd}, \u0aae\u0acb. \u0aeb\u0aef \u0aef\u0aee\u0ae8\u0aeb\u0ae9 \u0ae6\u0aef\u0ae7\u0aea\u0ae9, \u0aee\u0ae8\u0aec\u0aea\u0aec \u0aea\u0aea\u0aea\u0aed\u0aeb</div>
-<div class="bar2"><span>Editor : Haresh Dhaiyda, Volume {VOLUME} Issue {issue} KUTCH &nbsp; Date : {d.strftime("%d-%m-%Y")}</span><span>Mo. +91 98253 09143, 82646 44475</span></div>
+<div class="mast">{mast_svg()}
+<div class="lg"><img src="logo.png"></div>
+<div class="rni">RNI: GUJGUJ2023/88770</div>
+<div class="tg">\u0A95\u0A9A\u0ACD\u0A9B\u0AA8\u0ABE \u0AB8\u0AAE\u0ABE\u0A9A\u0ABE\u0AB0\u0ACB\u0AA8\u0ACB \u0A89\u0A97\u0AA4\u0ACB \u0AA8\u0AB5\u0ACB \u0AB8\u0AC2\u0AB0\u0A9C</div>
+<div class="tt">\u0A95\u0A9A\u0ACD\u0A9B\u0AA8\u0AC1\u0A82 <span class="s">\u0AB8\u0AC2\u0AB0\u0A9C</span></div>
+<div class="sub">KUTCH NU SURAJ</div>
+<div class="ed"><div class="e">\u0A88-\u0AAA\u0AC7\u0AAA\u0AB0</div><div class="n">\u0A85\u0A82\u0A95 {gnum(issue)}</div><div class="d">{date_s}</div><div class="w">{wd}</div></div>
+</div>
+<div class="bar1">\u0AA4\u0A82\u0AA4\u0ACD\u0AB0\u0AC0 : \u0AB9\u0AB0\u0AC7\u0AB6 \u0AA7\u0AC8\u0AAF\u0AA1\u0ABE : \u0AB8\u0AB9\u0AA4\u0A82\u0AA4\u0ACD\u0AB0\u0AC0 \u0A9C\u0AAF\u0AC7\u0AB6 \u0AA7\u0AC8\u0AAF\u0AA1\u0ABE &nbsp; \u0AB5\u0AB0\u0ACD\u0AB7 {gnum(f"{VOLUME:02d}")} &nbsp; \u0A85\u0A82\u0A95 {gnum(issue)} &nbsp; \u0A95\u0A9A\u0ACD\u0A9B &nbsp; \u0AA4\u0ABE. {date_s}, {wd} &nbsp; \u0AAA\u0ABE\u0AA8\u0ABE {gnum(f"{npages:02d}")}</div>
+<div class="bar2"><span>Editor : Haresh Dhaiyda, Volume {VOLUME} Issue {issue} KUTCH &nbsp; Date : {d.strftime("%d-%m-%Y")} &nbsp; Pages : {npages}</span><span style="font-family:Hind,NotoGu,sans-serif">\u0A95\u0A9A\u0ACD\u0A9B, \u0A97\u0AC1\u0A9C\u0AB0\u0ABE\u0AA4 \u0A85\u0AA8\u0AC7 \u0AA6\u0AC7\u0AB6\u0AA8\u0AC0 \u0A96\u0AAC\u0AB0</span></div>
 {lead_block}
 <div class="cols">{stories}</div>
 '''
@@ -214,7 +252,9 @@ def main():
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
     pdf = folder / f'kutchhnusuraj-{ds}.pdf'
-    HTML(string=build_html(posts, cats, d, issue), base_url=str(ROOT) + '/').write_pdf(str(pdf))
+    base = str(ROOT) + '/'
+    npages = len(HTML(string=build_html(posts, cats, d, issue), base_url=base).render().pages)
+    HTML(string=build_html(posts, cats, d, issue, npages), base_url=base).write_pdf(str(pdf))
     subprocess.run(['pdftoppm', '-r', '110', '-jpeg', '-jpegopt', 'quality=82', str(pdf), str(folder / 'page')], check=True)
     pages = sorted(p.name for p in folder.glob('page-*.jpg'))
     pages = sorted(pages, key=lambda n: int(re.search(r'(\d+)', n).group(1)))
@@ -228,7 +268,7 @@ def main():
         norm.append(new)
     entry = {
         'date': ds, 'issue': issue, 'volume': VOLUME, 'count': len(posts), 'newest': newest,
-        'title': f'\u0a85\u0a82\u0a95 {gnum(issue)} \u2022 {gnum(d.strftime("%d-%m-%Y"))}',
+        'title': f'\u0A85\u0A82\u0A95 {gnum(issue)} \u2022 {gnum(d.strftime("%d-%m-%Y"))}',
         'pdf': f'{SITE}/editions/{ds}/{pdf.name}',
         'pages': [f'{SITE}/editions/{ds}/{n}' for n in norm],
     }
