@@ -27,6 +27,7 @@ jobs:
         run: |
           mkdir -p fonts
           for w in Regular SemiBold Bold; do curl -sSL --fail -o fonts/HindVadodara-$w.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/hindvadodara/HindVadodara-$w.ttf; done
+          curl -sSL --fail -o fonts/NotoSansGujarati.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansgujarati/NotoSansGujarati%5Bwdth%2Cwght%5D.ttf"
       - name: Generate e-paper
         run: python generate.py ${{ inputs.force && '--force' || '' }}
       - name: Save
