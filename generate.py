@@ -80,27 +80,61 @@ def esc(s):
     return html.escape(s or '', quote=True)
 
 
-def story_html(p, idx, cats, lead=False):
+def story_html(p, idx, cats, mode='v', limit=900):
     cat = CAT_GUJ.get((cats.get(p.get('categoryId'), '') or '').upper(), cats.get(p.get('categoryId'), ''))
     imgs = [u.strip() for u in (p.get('images') or p.get('imageUrl') or '').split('\n') if u.strip()][:2]
-    paras = clean_paragraphs(p.get('description'), 1700 if lead else 950)
+    paras = clean_paragraphs(p.get('description'), limit)
     color = BANNERS[idx % len(BANNERS)]
-    parts = [f'<article class="story">']
-    if not lead:
-        parts.append(f'<div class="kicker">{esc(cat)}</div>')
-        parts.append(f'<h2 style="background:{color}">{esc(p.get("title"))}</h2>')
-        if imgs:
-            parts.append(f'<img class="photo" src="{esc(imgs[0])}">')
+    ptxt = []
     for i, para in enumerate(paras):
         first = ' class="first"' if i == 0 else ''
         label = f'<b class="dl">{esc(cat)}</b> ' if i == 0 and cat else ''
-        parts.append(f'<p{first}>{label}{esc(para)}</p>')
-        if i == 0 and len(imgs) > 1 and not lead:
-            parts.append(f'<img class="photo small" src="{esc(imgs[1])}">')
+        ptxt.append(f'<p{first}>{label}{esc(para)}</p>')
+    by = ''
     if p.get('byName'):
-        parts.append(f'<div class="by">\u0AA8\u0ABE\u0A97\u0AB0\u0ABF\u0A95 \u0AB0\u0ABF\u0AAA\u0ACB\u0AB0\u0ACD\u0A9F\u0AB0: {esc(p["byName"])}</div>')
-    parts.append('</article>')
-    return ''.join(parts)
+        by = f'<div class="by">\u0AA8\u0ABE\u0A97\u0AB0\u0ABF\u0A95 \u0AB0\u0ABF\u0AAA\u0ACB\u0AB0\u0ACD\u0A9F\u0AB0: {esc(p["byName"])}</div>'
+    head = f'<div class="kicker">{esc(cat)}</div><h2 style="background:{color}">{esc(p.get("title"))}</h2>'
+    if mode == 'h':
+        pic = ''.join(f'<img class="photo" src="{esc(u)}">' for u in imgs[:1])
+        body = f'<div class="hbody">' + (f'<div class="pic">{pic}</div>' if pic else '') + f'<div class="txt">{"".join(ptxt)}{by}</div></div>'
+        return f'<article class="box story hs">{head}{body}</article>'
+    out = [f'<article class="box story">{head}']
+    if imgs:
+        out.append(f'<img class="photo" src="{esc(imgs[0])}">')
+    for i, t in enumerate(ptxt):
+        out.append(t)
+        if i == 0 and len(imgs) > 1:
+            out.append(f'<img class="photo small" src="{esc(imgs[1])}">')
+    out.append(by)
+    out.append('</article>')
+    return ''.join(out)
+
+
+def sections_html(rest, cats):
+    """Vertical stories flow in 4 newspaper columns; horizontal stories span the full width."""
+    out, i, idx, k = ['<div class="cols">'], 0, 1, 0
+    while i < len(rest):
+        nv = 5 if k % 2 == 0 else 4
+        for p in rest[i:i + nv]:
+            out.append(story_html(p, idx, cats, 'v', 560))
+            idx += 1
+        i += nv
+        if i >= len(rest):
+            break
+        if k % 2 == 0:
+            chunk = rest[i:i + 2]
+            i += len(chunk)
+            items = ''.join(story_html(p, idx + j, cats, 'h', 700) for j, p in enumerate(chunk))
+            out.append(f'<div class="span"><div class="row">{items}</div></div>')
+            idx += len(chunk)
+        else:
+            chunk = rest[i:i + 1]
+            i += 1
+            out.append(f'<div class="span"><div class="row wide">{story_html(chunk[0], idx, cats, "h", 1200)}</div></div>')
+            idx += 1
+        k += 1
+    out.append('</div>')
+    return ''.join(out)
 
 
 def mast_svg():
@@ -138,7 +172,12 @@ def build_html(posts, cats, d, issue, npages=3):
         + (f'<img class="leadimg" src="{esc(lead_imgs[0])}">' if lead_imgs else '')
         + '</section>'
     )
-    stories = story_html(lead, 0, cats, lead=True) + ''.join(story_html(p, i + 1, cats) for i, p in enumerate(rest))
+    lead_paras = clean_paragraphs(lead.get('description'), 1700)
+    lead_cat = CAT_GUJ.get((cats.get(lead.get('categoryId'), '') or '').upper(), '')
+    lead_txt = ''.join(
+        f'<p>{("<b class=dl>" + esc(lead_cat) + "</b> ") if i == 0 and lead_cat else ""}{esc(t)}</p>'
+        for i, t in enumerate(lead_paras))
+    stories = f'<div class="box leadtext">{lead_txt}</div>' + sections_html(rest, cats)
     font = FONT_DIR.as_uri()
     css = f'''
 @font-face {{ font-family: Hind; src: url({font}/HindVadodara-Regular.ttf); font-weight: 400; }}
@@ -178,13 +217,25 @@ body {{ font-family: Hind, NotoGu, sans-serif; color: #111; font-size: 11pt; lin
   display: flex; justify-content: space-between; }}
 .lead {{ margin-bottom: 4mm; }}
 .lead h1 {{ background: #c8102e; color: #fff; font-size: 40pt; line-height: 1.12; font-weight: 700; margin: 0; padding: 4mm 6mm; text-align: center; }}
-.leadimg {{ width: 100%; height: 118mm; object-fit: cover; display: block; margin-top: 3mm; }}
-.cols {{ column-count: 4; column-gap: 6mm; column-rule: 0.4pt solid #999; }}
-.story {{ margin-bottom: 4mm; }}
+.leadimg {{ width: 100%; height: auto; max-height: 135mm; object-fit: contain; display: block; margin-top: 3mm; background: #fff; }}
+.allstories {{ margin-top: 1mm; }}
+.cols {{ column-count: 4; column-gap: 5mm; column-rule: 0.4pt solid #999; }}
+.cols .story {{ break-inside: avoid; margin-bottom: 4mm; display: block; }}
+.span {{ column-span: all; margin: 1mm 0 4mm; }}
+.row {{ display: flex; gap: 4mm; align-items: flex-start; }}
+.box {{ border: 0.8pt solid #6f6f6f; padding: 2.5mm; flex: 1 1 0; min-width: 0; background: #fff; }}
+.leadtext {{ column-count: 3; column-gap: 5mm; column-rule: 0.4pt solid #999; margin-bottom: 4mm; }}
+.hbody {{ display: flex; gap: 3mm; align-items: flex-start; }}
+.hbody .pic {{ flex: 0 0 42%; min-width: 0; }}
+.hbody .txt {{ flex: 1 1 0; min-width: 0; }}
+.wide .hbody .pic {{ flex: 0 0 36%; }}
+.wide .hbody .txt {{ column-count: 2; column-gap: 5mm; column-rule: 0.4pt solid #bbb; }}
+.hbody .photo {{ max-height: 100mm; margin: 0; }}
+.story {{ margin-bottom: 0; }}
 .kicker {{ break-after: avoid; font-size: 8.5pt; font-weight: 700; color: #c8102e; letter-spacing: .3pt; margin-bottom: 1mm; }}
 h2 {{ color: #fff; font-size: 17pt; line-height: 1.2; font-weight: 700; margin: 0 0 2mm; padding: 2mm 2.5mm; break-after: avoid; }}
-.photo {{ width: 100%; height: 46mm; object-fit: cover; display: block; margin: 0 0 2mm; }}
-.photo.small {{ height: 32mm; margin: 2mm 0; }}
+.photo {{ width: 100%; height: auto; max-height: 68mm; object-fit: contain; display: block; margin: 0 0 2mm; background: #fff; }}
+.photo.small {{ max-height: 55mm; margin: 2mm 0; }}
 p {{ margin: 0 0 1.6mm; text-align: justify; orphans: 3; widows: 3; font-size: 10.6pt; }}
 .dl {{ font-weight: 700; }}
 .by {{ font-size: 8.5pt; color: #444; margin-top: 1mm; font-style: italic; }}
@@ -201,9 +252,29 @@ p {{ margin: 0 0 1.6mm; text-align: justify; orphans: 3; widows: 3; font-size: 1
 <div class="bar1">\u0AA4\u0A82\u0AA4\u0ACD\u0AB0\u0AC0 : \u0AB9\u0AB0\u0AC7\u0AB6 \u0AA7\u0AC8\u0AAF\u0AA1\u0ABE : \u0AB8\u0AB9\u0AA4\u0A82\u0AA4\u0ACD\u0AB0\u0AC0 \u0A9C\u0AAF\u0AC7\u0AB6 \u0AA7\u0AC8\u0AAF\u0AA1\u0ABE &nbsp; \u0AB5\u0AB0\u0ACD\u0AB7 {gnum(f"{VOLUME:02d}")} &nbsp; \u0A85\u0A82\u0A95 {gnum(issue)} &nbsp; \u0A95\u0A9A\u0ACD\u0A9B &nbsp; \u0AA4\u0ABE. {date_s}, {wd} &nbsp; \u0AAA\u0ABE\u0AA8\u0ABE {gnum(f"{npages:02d}")}</div>
 <div class="bar2"><span>Editor : Haresh Dhaiyda, Volume {VOLUME} Issue {issue} KUTCH &nbsp; Date : {d.strftime("%d-%m-%Y")} &nbsp; Pages : {npages}</span><span style="font-family:Hind,NotoGu,sans-serif">\u0A95\u0A9A\u0ACD\u0A9B, \u0A97\u0AC1\u0A9C\u0AB0\u0ABE\u0AA4 \u0A85\u0AA8\u0AC7 \u0AA6\u0AC7\u0AB6\u0AA8\u0AC0 \u0A96\u0AAC\u0AB0</span></div>
 {lead_block}
-<div class="cols">{stories}</div>
+<div class="allstories">{stories}</div>
 '''
     return f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head><body>{body}</body></html>'
+
+
+def deleted_dates():
+    try:
+        r = requests.get(f'{BASE}/config/epaper', timeout=20)
+        if r.status_code != 200:
+            return set()
+        v = r.json().get('fields', {}).get('deleted', {}).get('stringValue', '')
+        return {x.strip() for x in v.split(',') if x.strip()}
+    except Exception:
+        return set()
+
+
+def write_state(out, state):
+    (out / 'editions.json').write_text(json.dumps(state, ensure_ascii=False, indent=1), 'utf-8')
+    latest = out / 'latest.json'
+    if state['editions']:
+        latest.write_text(json.dumps(state['editions'][0], ensure_ascii=False, indent=1), 'utf-8')
+    elif latest.exists():
+        latest.unlink()
 
 
 def load_state(out):
@@ -236,6 +307,14 @@ def main():
         return 0
 
     state = load_state(out)
+    dele = set() if a.sample else deleted_dates()
+    gone = [e for e in state['editions'] if e['date'] in dele]
+    if gone:
+        for e in gone:
+            shutil.rmtree(out / 'editions' / e['date'], ignore_errors=True)
+        state['editions'] = [e for e in state['editions'] if e['date'] not in dele]
+        write_state(out, state)
+        print('removed deleted editions:', [e['date'] for e in gone])
     newest = posts[0].get('id', '') + '|' + posts[0].get('createdAt', '')
     if state['editions'] and not a.force and state['editions'][0].get('newest') == newest:
         print('no new news since last edition. skipping')
@@ -244,6 +323,9 @@ def main():
     ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     d = datetime.date.fromisoformat(a.date) if a.date else datetime.datetime.now(ist).date()
     ds = d.isoformat()
+    if ds in dele and not a.force:
+        print('today edition was deleted from admin panel. skipping (use force to rebuild)')
+        return 0
     existing = next((e for e in state['editions'] if e['date'] == ds), None)
     issue = existing['issue'] if existing else (max([e['issue'] for e in state['editions']], default=FIRST_ISSUE - 1) + 1)
 
@@ -277,8 +359,7 @@ def main():
     for old in state['editions'][KEEP_EDITIONS:]:
         shutil.rmtree(out / 'editions' / old['date'], ignore_errors=True)
     state['editions'] = state['editions'][:KEEP_EDITIONS]
-    (out / 'editions.json').write_text(json.dumps(state, ensure_ascii=False, indent=1), 'utf-8')
-    (out / 'latest.json').write_text(json.dumps(state['editions'][0], ensure_ascii=False, indent=1), 'utf-8')
+    write_state(out, state)
     print(f'edition {ds} issue {issue}: {len(posts)} news, {len(norm)} pages')
     return 0
 
