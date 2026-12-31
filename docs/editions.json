@@ -1,42 +1,16 @@
 {
  "editions": [
   {
-   "date": "2026-12-19",
-   "issue": 18,
+   "date": "2026-12-31",
+   "issue": 16,
    "volume": 2,
    "count": 8,
    "newest": "LNh6NpyyTvhp5QjIWq6O|2026-12-18T15:51:10.398Z",
-   "title": "અંક ૧૮ • ૧૯-૧૨-૨૦૨૬",
-   "pdf": "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-19/kutchhnusuraj-2026-12-19.pdf",
+   "title": "અંક ૧૬ • ૩૧-૧૨-૨૦૨૬",
+   "pdf": "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-31/kutchhnusuraj-2026-12-31.pdf",
    "pages": [
-    "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-19/page-1.jpg",
-    "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-19/page-2.jpg"
-   ]
-  },
-  {
-   "date": "2026-12-16",
-   "issue": 17,
-   "volume": 2,
-   "count": 6,
-   "newest": "ax1stON5j7f3BY6M2A0T|2026-12-15T10:47:15.180Z",
-   "title": "અંક ૧૭ • ૧૬-૧૨-૨૦૨૬",
-   "pdf": "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-16/kutchhnusuraj-2026-12-16.pdf",
-   "pages": [
-    "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-16/page-1.jpg",
-    "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-16/page-2.jpg"
-   ]
-  },
-  {
-   "date": "2026-12-11",
-   "issue": 16,
-   "volume": 2,
-   "count": 5,
-   "newest": "7BHPQJGZYVd9ujxmT1RO|2026-12-10T13:42:13.967Z",
-   "title": "અંક ૧૬ • ૧૧-૧૨-૨૦૨૬",
-   "pdf": "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-11/kutchhnusuraj-2026-12-11.pdf",
-   "pages": [
-    "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-11/page-1.jpg",
-    "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-11/page-2.jpg"
+    "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-31/page-1.jpg",
+    "https://kutchhnusuraj-kns.github.io/kutchhnusuraj-epaper/editions/2026-12-31/page-2.jpg"
    ]
   }
  ]
